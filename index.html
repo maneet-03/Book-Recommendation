@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Shelf — what I'm reading</title>
+<meta name="description" content="A reading log: every book, and the one thing I took from it.">
+<meta name="theme-color" content="#101119">
+
+<!-- Link previews. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Shelf — what I'm reading">
+<meta property="og:description" content="Every book I've finished, and the one line I kept from it.">
+<meta property="og:url" content="https://maneet-03.github.io/Book-Recommendation/">
+<meta name="twitter:card" content="summary">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://covers.openlibrary.org">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --night:#101119;
+  --night-2:#181a25;
+  --night-3:#20222f;
+  --ivory:#F2EADB;
+  --gold:#D4A843;
+  --terracotta:#C4653C;
+  --sage:#7FA07E;
+  --muted:#8C8899;
+  --hair:rgba(242,234,219,.14);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --serif:"Instrument Serif",Georgia,serif;
+  --sans:"Karla",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--night);
+  color:var(--ivory);
+  font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+/* faint warm pool of light behind the shelf, like a reading lamp */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(760px 380px at 50% 0%, rgba(212,168,67,.13), transparent 68%);
+}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 20px 90px}
+
+/* ---------- shared bits ---------- */
+.eyebrow{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--gold);
+}
+.rule{height:1px;background:var(--hair);border:0;margin:0}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:3px}
+
+/* ---------- masthead ---------- */
+header.mast{padding:44px 0 26px;text-align:center}
+.mast h1{
+  font-family:var(--serif);font-weight:400;
+  font-size:clamp(46px,15vw,86px);line-height:.92;letter-spacing:-.015em;
+  margin:12px 0 0;
+}
+.mast h1 em{font-style:italic;color:var(--gold)}
+.mast .sub{
+  max-width:33ch;margin:16px auto 0;color:var(--muted);
+  font-size:14.5px;line-height:1.55;
+}
+.suggest{
+  display:none;align-items:center;justify-content:center;gap:9px;
+  margin:22px auto 0;padding:11px 20px;width:fit-content;max-width:100%;
+  border:1px solid var(--gold);border-radius:999px;
+  color:var(--gold);text-decoration:none;
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  transition:background .18s,color .18s;
+}
+.suggest.on{display:inline-flex}
+.suggest:hover,.suggest:focus-visible{background:var(--gold);color:#1a1305}
+.suggest span:last-child{transition:transform .18s}
+.suggest:hover span:last-child{transform:translateX(3px)}
+.tally{
+  display:flex;justify-content:center;gap:0;margin:26px auto 0;
+  border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);
+  max-width:420px;
+}
+.tally div{flex:1;padding:12px 4px;text-align:center}
+.tally div+div{border-left:1px solid var(--hair)}
+.tally b{display:block;font-family:var(--serif);font-size:28px;font-weight:400;line-height:1}
+.tally span{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- the shelf: covers stand on a plank, captions below ---------- */
+.shelf-row{margin:0 0 8px}
+.row-books,.row-meta{
+  display:grid;
+  grid-template-columns:repeat(var(--cols),minmax(0,1fr));
+  gap:0 16px;
+}
+.row-books{align-items:end;padding:0 14px}
+.row-meta{padding:0 14px;margin:16px 0 52px}
+@media(min-width:560px){.row-books,.row-meta{gap:0 22px}}
+@media(min-width:860px){.row-books,.row-meta{gap:0 26px}}
+
+.ledge{
+  height:12px;
+  background:linear-gradient(180deg,#4a3826,#241a10 55%,#120c06);
+  box-shadow:0 10px 26px -8px rgba(0,0,0,.9), inset 0 1px 0 rgba(212,168,67,.28);
+  border-radius:1px;
+}
+
+/* ---------- covers (shared) ---------- */
+.cover-img{width:100%;height:100%;object-fit:cover;display:block;background:var(--night-3)}
+.cover-fb{
+  width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;
+  padding:9% 8%;text-align:center;gap:5%;overflow:hidden;
+  container-type:inline-size;
+}
+/* Type sized against the cover's own width — these boxes range from 54px
+   thumbnails to a 380px flip card, so a fixed size overflows one or the other. */
+.cover-fb .t{
+  font-family:var(--serif);color:#fff;
+  font-size:12px;font-size:clamp(9px,13cqw,22px);
+  line-height:1.12;overflow-wrap:break-word;hyphens:auto;
+  display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;
+}
+.cover-fb .a{
+  font-family:var(--mono);color:rgba(255,255,255,.62);
+  font-size:7px;font-size:clamp(5px,4.6cqw,10px);
+  letter-spacing:.1em;text-transform:uppercase;line-height:1.35;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.cover-fb .bar{height:1px;background:rgba(255,255,255,.4);width:28%;margin:0 auto;flex:0 0 auto}
+
+/* ---------- controls ---------- */
+.controls{
+  display:flex;gap:7px;flex-wrap:wrap;align-items:center;
+  margin:40px 0 22px;
+}
+.chip{
+  font-family:var(--mono);font-size:10px;letter-spacing:.11em;text-transform:uppercase;
+  padding:8px 13px;border-radius:999px;cursor:pointer;
+  background:transparent;border:1px solid var(--hair);color:var(--muted);
+  transition:.16s;
+}
+.chip:hover{color:var(--ivory);border-color:rgba(242,234,219,.34)}
+.chip[aria-pressed="true"]{background:var(--ivory);color:var(--night);border-color:var(--ivory)}
+.chip .n{opacity:.5;margin-left:5px}
+
+/* ---------- a book standing on the shelf ---------- */
+.entry{
+  background:none;border:0;padding:0;text-align:left;cursor:pointer;color:inherit;
+  display:block;width:100%;
+  transform-origin:bottom center;
+  transition:transform .28s cubic-bezier(.2,.7,.3,1);
+}
+.entry:hover,.entry:focus-visible{transform:translateY(-9px)}
+.entry .shot{
+  position:relative;aspect-ratio:2/3;border-radius:2px 3px 3px 2px;overflow:hidden;
+  box-shadow:0 16px 24px -10px rgba(0,0,0,.9), 0 2px 4px rgba(0,0,0,.55);
+}
+.entry .shot::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(255,255,255,.18) 0 2px,rgba(0,0,0,.4) 2px 6px,transparent 15%);
+}
+.dot{
+  position:absolute;top:8px;right:8px;z-index:2;width:9px;height:9px;border-radius:50%;
+  box-shadow:0 0 0 3px rgba(16,17,25,.72);
+}
+.meta{cursor:pointer}
+.meta h3{font-family:var(--serif);font-weight:400;font-size:17px;line-height:1.18;margin:0 0 2px}
+.meta .by{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.meta .take{
+  font-family:var(--serif);font-style:italic;font-size:14px;line-height:1.35;
+  color:var(--gold);margin-top:7px;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;
+}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tag{
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--muted);border:1px solid var(--hair);border-radius:999px;padding:3px 8px;
+}
+.stars{color:var(--gold);font-size:11px;letter-spacing:2px;margin-top:6px}
+.stars i{opacity:.22;font-style:normal}
+.stars i.on{opacity:1}
+
+/* ---------- section heads ---------- */
+.sec{margin:76px 0 0}
+.sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 4px}
+.sec h2{font-family:var(--serif);font-weight:400;font-size:34px;margin:6px 0 0;letter-spacing:-.01em}
+.sec .note{color:var(--muted);font-size:13.5px;margin:8px 0 24px;max-width:52ch;line-height:1.55}
+
+/* ---------- next up ---------- */
+.recs{display:grid;gap:0}
+@media(min-width:760px){.recs{grid-template-columns:1fr 1fr;column-gap:38px}}
+.rec{
+  display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;
+  padding:18px 0;border-top:1px solid var(--hair);align-items:start;
+}
+.rec .mini{
+  width:64px;height:96px;position:relative;overflow:hidden;
+  border-radius:2px 3px 3px 2px;
+  box-shadow:0 10px 16px -9px rgba(0,0,0,.9), 0 1px 3px rgba(0,0,0,.5);
+}
+.rec .rbody{min-width:0}
+.rec .rt{font-family:var(--serif);font-size:18px;line-height:1.16;overflow-wrap:break-word}
+.rec .ra{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.rec .rw{font-size:13px;line-height:1.55;color:rgba(242,234,219,.7);margin-top:8px}
+.rec .rg{
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--muted);border:1px solid var(--hair);border-radius:999px;
+  padding:3px 8px;margin-top:10px;display:inline-block;
+}
+.ai-note{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--muted);margin:7px 0 0;
+}
+
+/* ---------- flip card (signature payoff) ---------- */
+.veil{
+  position:fixed;inset:0;z-index:60;background:rgba(8,8,12,.86);
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  display:flex;align-items:center;justify-content:center;padding:22px;
+  opacity:0;transition:opacity .22s;
+}
+.veil.on{opacity:1}
+.stage{width:100%;max-width:380px;perspective:1600px}
+.flip{
+  position:relative;width:100%;aspect-ratio:2/3;max-height:74vh;
+  transform-style:preserve-3d;transition:transform .72s cubic-bezier(.5,.05,.3,1);
+  cursor:pointer;margin:0 auto;
+}
+.flip.turned{transform:rotateY(180deg)}
+.face{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:4px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.95);
+}
+.face.back{
+  transform:rotateY(180deg);
+  background:linear-gradient(168deg,var(--night-3),var(--night-2));
+  border:1px solid var(--hair);
+  padding:26px 22px;overflow-y:auto;display:flex;flex-direction:column;
+}
+.face.back .bt{font-family:var(--serif);font-size:22px;line-height:1.12}
+.face.back .ba{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:5px}
+.face.back .lab{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:22px 0 7px}
+.face.back .lab.s{color:var(--sage)}
+.face.back .big{font-family:var(--serif);font-size:21px;line-height:1.28;color:var(--ivory)}
+.face.back .body{font-size:14px;line-height:1.62;color:rgba(242,234,219,.76);white-space:pre-wrap}
+.face.back .empty{font-size:13.5px;color:var(--muted);font-style:italic}
+.turn{
+  margin-top:auto;padding-top:20px;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+}
+.shut{
+  position:fixed;top:14px;right:14px;z-index:70;width:40px;height:40px;border-radius:50%;
+  background:rgba(242,234,219,.1);border:1px solid var(--hair);color:var(--ivory);
+  font-size:19px;line-height:1;cursor:pointer;
+}
+.badge{
+  position:absolute;left:14px;bottom:14px;z-index:3;
+  font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;
+  padding:5px 10px;border-radius:999px;background:rgba(8,8,12,.78);border:1px solid var(--hair);
+}
+
+/* ---------- owner-only ---------- */
+.owner{display:none}
+body.editing .owner{display:block}
+body.editing .owner.flexed{display:flex}
+.panel{
+  background:var(--night-2);border:1px solid var(--hair);border-radius:8px;
+  padding:16px;margin:0 0 24px;display:flex;gap:8px;flex-wrap:wrap;
+}
+.panel input,.panel select{
+  flex:1 1 150px;background:var(--night-3);border:1px solid var(--hair);color:var(--ivory);
+  padding:10px 11px;border-radius:5px;font-size:14px;font-family:inherit;
+}
+.btn{
+  background:var(--gold);color:#1a1305;border:0;border-radius:5px;padding:10px 18px;
+  font-weight:700;font-size:13px;cursor:pointer;
+}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--hair);font-weight:500}
+.face.back textarea,.face.back input.ti,.face.back select.ti{
+  width:100%;background:rgba(0,0,0,.28);border:1px solid var(--hair);color:var(--ivory);
+  border-radius:5px;padding:10px;font-family:inherit;font-size:14px;line-height:1.6;resize:vertical;
+}
+.face.back input.ti{font-family:var(--serif);font-size:19px}
+.ratepick i{cursor:pointer;padding:2px 3px;transition:opacity .12s}
+.ratepick i:hover{opacity:.75}
+.ratepick{font-size:19px;letter-spacing:4px;margin-top:2px}
+
+.sheet-note{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--terracotta);margin:-8px 0 18px}
+.sheet-note:empty{display:none}
+.edit-toggle{
+  display:block;margin:14px auto 0;background:none;border:1px solid var(--hair);
+  color:var(--muted);border-radius:999px;padding:7px 15px;cursor:pointer;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
+}
+.edit-toggle:hover{color:var(--ivory);border-color:rgba(242,234,219,.34)}
+footer{
+  margin:80px 0 0;padding:26px 0 0;border-top:1px solid var(--hair);
+  text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--muted);
+}
+.empty-state{
+  grid-column:1/-1;padding:50px 20px;text-align:center;color:var(--muted);
+  border:1px dashed var(--hair);border-radius:8px;font-size:14px;
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="mast">
+    <div class="eyebrow" id="stamp">Reading log</div>
+    <h1>The <em>Shelf</em></h1>
+    <p class="sub">Every book I've finished, and the single line I actually kept from it. Tap any cover to turn it over.</p>
+    <a class="suggest" id="suggestLink" target="_blank" rel="noopener noreferrer">
+      <span>Recommend a book</span>
+      <span aria-hidden="true">&rarr;</span>
+    </a>
+    <div class="tally" id="tally"></div>
+  </header>
+
+  <div class="controls" id="filters"></div>
+  <p id="sheetNote" class="sheet-note"></p>
+
+  <div id="shelf"></div>
+
+  <section class="sec">
+    <h2>Next up</h2>
+    <p class="ai-note">AI recommendation</p>
+    <p class="note">Suggested from what's already on the shelf — not read yet. Tap a topic to narrow the list.</p>
+    <div class="controls" id="topics" style="margin-top:0"></div>
+    <div id="recs" class="recs"></div>
+  </section>
+
+  <footer id="foot">
+    <span>Kept by hand · Updated August 2026</span>
+    <button type="button" id="editToggle" class="edit-toggle">Edit shelf</button>
+    <button type="button" id="exportBtn" class="edit-toggle owner">Copy shelf data</button>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* =========================================================================
+   1. YOUR SHELF — this is the published copy that visitors see.
+      Edit here, or use ?edit in the URL and hit "Copy shelf data" to
+      regenerate this block, then paste it back in.
+   ========================================================================= */
+// Point this at your spreadsheet and it becomes the source of truth —
+// the SHELF list below is only the fallback if the fetch fails.
+//   Google Sheets:  File > Share > Publish to web > Books sheet > .csv
+//                   then paste that link here.
+//   A file you host: 'books.csv' or 'books.xlsx' sitting next to this page.
+var DATA_URL = '';
+
+// Microsoft Form for book recommendations. Clear this to hide the button.
+var SUGGEST_URL = 'https://forms.cloud.microsoft/r/hH4dx1ES2E';
+
+var SHELF = [
+  {"id": "s1", "title": "Nudge", "author": "Richard H Thaler", "genre": "Influence, Decision Making", "status": "read", "rating": 4, "takeaway": "Any given choice is never fully a choice, it is a presentation of other person to make you bias in some way.", "learning": "You can influence others' choices by how you present things. Also, status quo bias/defaults are what most people stick to; which can be good or bad depending on what it's for (e.g. it's often good when updating policy details)."},
+  {"id": "s2", "title": "Stop Letting Everything Affect You", "author": "Daniel Chidiac", "genre": "Relationships, Decision making", "status": "read", "rating": 3, "takeaway": "Every habit in your life can be unlearned and relearned in the right way", "learning": "Here I learned that to reach at the right state of mind in your life, you'll have to take some hard decisions to pull yourself out from the wrong places where your energy is just being drained continuously. It will make you feel guilty for not being there for your friends or someone who's close to you but based on my experience and the learning from this book, the right people and the right place will always give you a hint in a way that you see yourself growing, loving yourself more. It is necessary to decide who you want around yourself and be clear on what kind of life you want."},
+  {"id": "s3", "title": "Incognito", "author": "David Eagleman", "genre": "Neuroscience", "status": "reading", "rating": 0, "takeaway": "", "learning": ""}
+];
+
+var TOPICS = ['Decision Making'];
+
+var RECS = [
+  {title:'Thinking, Fast and Slow', author:'Daniel Kahneman', genre:'Decision Making', why:'The book Nudge builds its whole framework on. Same territory, far deeper.'},
+  {title:'Predictably Irrational', author:'Dan Ariely', genre:'Decision Making', why:'The same biases as Nudge, told through experiments you can picture.'},
+  {title:'Decisive', author:'Chip Heath & Dan Heath', genre:'Decision Making', why:'A working process for making better calls. The how behind the theory.'},
+  {title:'The Undoing Project', author:'Michael Lewis', genre:'Decision Making', why:'Kahneman and Tversky as people. Where modern decision science started.'},
+  {title:'Superforecasting', author:'Philip Tetlock', genre:'Decision Making', why:'What separates people who predict well from people who guess confidently.'},
+  {title:'The Brain: The Story of You', author:'David Eagleman', genre:'Neuroscience', why:'Eagleman after Incognito, with the ideas turned outward.'},
+  {title:'Behave', author:'Robert Sapolsky', genre:'Neuroscience', why:'Dense, but the fullest answer to why humans do what they do.'},
+  {title:'The Subtle Art of Not Giving a F*ck', author:'Mark Manson', genre:'Self-Help', why:'Same spirit as the resilience read, sharper edge.'},
+  {title:'The Antidote', author:'Oliver Burkeman', genre:'Self-Help', why:'A smarter, evidence-backed take on staying unbothered.'},
+  {title:'Emotional Intelligence', author:'Daniel Goleman', genre:'Self-Help', why:'The psychology underneath not letting things land on you.'},
+  {title:'The Body Keeps the Score', author:'Bessel van der Kolk', genre:'Neuroscience', why:'How the body carries stress. Bridges both of your interests.'}
+];
+
+/* ========================================================================= */
+
+var STATUS = {
+  reading:{label:'Reading now', hex:'#C4653C'},
+  read:   {label:'Finished',    hex:'#7FA07E'},
+  want:   {label:'Want to read',hex:'#D4A843'}
+};
+
+var EDIT = /(?:^|[?&#])edit\b/.test(location.search + location.hash);
+try{ if (localStorage.getItem('shelfEdit') === '1') EDIT = true; }catch(e){}
+
+function setEdit(on){
+  EDIT = on;
+  document.body.classList.toggle('editing', on);
+  try{ localStorage.setItem('shelfEdit', on ? '1' : '0'); }catch(e){}
+  renderAll();
+  document.getElementById('editToggle').textContent = on ? 'Done editing' : 'Edit shelf';
+}
+
+
+var books = SHELF.slice();
+var topics = TOPICS.slice();
+var filter = 'all';
+var topicFilter = null;
+
+/* ---------- spreadsheet as source of truth ------------------------------- */
+
+// RFC4180: takeaways will contain commas and quotes, so splitting on ','
+// is not an option.
+function parseCSV(text){
+  var rows=[], row=[], cur='', quoted=false;
+  text = text.replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+  for (var i=0;i<text.length;i++){
+    var c = text.charAt(i);
+    if (quoted){
+      if (c === '"'){
+        if (text.charAt(i+1) === '"'){ cur += '"'; i++; }
+        else quoted = false;
+      } else cur += c;
+    } else if (c === '"'){ quoted = true; }
+    else if (c === ','){ row.push(cur); cur=''; }
+    else if (c === '\n'){ row.push(cur); rows.push(row); row=[]; cur=''; }
+    else cur += c;
+  }
+  if (cur !== '' || row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+
+function normKey(h){ return String(h||'').toLowerCase().replace(/[^a-z]/g,''); }
+
+function normStatus(v){
+  var t = String(v||'').toLowerCase();
+  if (/want|tbr|later|wish|deck/.test(t)) return 'want';
+  if (/reading|current|now|progress/.test(t)) return 'reading';
+  if (/read|finish|done|complete/.test(t)) return 'read';
+  return 'want';
+}
+
+function rowsToBooks(rows){
+  if (!rows || rows.length < 2) return [];
+  var head = rows[0].map(normKey);
+  // Exact match first, then substring — real headers carry qualifiers like
+  // "Key Takeaway (One Line)" or "My Rating", and demanding exact names
+  // means those columns arrive silently empty.
+  function col(row, names){
+    var i, n;
+    for (n=0;n<names.length;n++){
+      i = head.indexOf(names[n]);
+      if (i > -1 && row[i] != null && String(row[i]).trim() !== '') return String(row[i]).trim();
+    }
+    for (n=0;n<names.length;n++){
+      for (i=0;i<head.length;i++){
+        if (head[i] && head[i].indexOf(names[n]) > -1 &&
+            row[i] != null && String(row[i]).trim() !== '') return String(row[i]).trim();
+      }
+    }
+    return '';
+  }
+  var out = [];
+  for (var r=1;r<rows.length;r++){
+    var row = rows[r];
+    if (!row || !row.length) continue;
+    var title = col(row, ['title','book','bookname']);
+    if (!title) continue;                       // blank rows and trailing junk
+    var rating = parseInt(col(row, ['rating','stars','score']), 10);
+    if (isNaN(rating) || rating < 0) rating = 0;
+    if (rating > 5) rating = 5;
+    out.push({
+      id: 'x' + r,
+      title: title,
+      author: col(row, ['author','authors','by']),
+      genre: col(row, ['genre','category','topic']),
+      status: normStatus(col(row, ['status','shelf','state'])),
+      rating: rating,
+      takeaway: col(row, ['keytakeaway','takeaway','oneline','headline']),
+      learning: col(row, ['learning','toplearning','notes','note']),
+      cover: col(row, ['coverurl','cover','image','imageurl']),
+      isbn: col(row, ['isbn','isbn13'])
+    });
+  }
+  return out;
+}
+
+function loadScript(src){
+  return new Promise(function(res, rej){
+    var t = document.createElement('script');
+    t.src = src; t.onload = res; t.onerror = rej;
+    document.head.appendChild(t);
+  });
+}
+
+function loadSheet(){
+  var url = DATA_URL;
+  // Nudge the browser past its own cache so a fresh publish shows up.
+  var bust = (url.indexOf('?') > -1 ? '&' : '?') + 'v=' + Date.now();
+  var isXlsx = /\.xlsx(\?|$)/i.test(url);
+
+  if (isXlsx){
+    return loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js')
+      .then(function(){ return fetch(url + bust); })
+      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(function(buf){
+        var wb = XLSX.read(new Uint8Array(buf), {type:'array'});
+        var name = wb.SheetNames.indexOf('Books') > -1 ? 'Books' : wb.SheetNames[0];
+        return rowsToBooks(XLSX.utils.sheet_to_json(wb.Sheets[name], {header:1, raw:false, defval:''}));
+      });
+  }
+
+  return fetch(url + bust)
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function(txt){ return rowsToBooks(parseCSV(txt)); });
+}
+
+/* ---------- storage: works inside Claude, on a static host, or neither ---- */
+var store = {
+  get: function(k){
+    try{
+      if (window.storage && window.storage.get){
+        // A missing key REJECTS here — it does not resolve to null.
+        return window.storage.get(k)
+          .then(function(r){ return r && r.value; })
+          .catch(function(){ return null; });
+      }
+      return Promise.resolve(localStorage.getItem(k));
+    }catch(e){ return Promise.resolve(null); }
+  },
+  set: function(k,v){
+    try{
+      if (window.storage && window.storage.set){
+        return window.storage.set(k,v).catch(function(){});
+      }
+      localStorage.setItem(k,v);
+    }catch(e){}
+    return Promise.resolve();
+  }
+};
+
+/* ---------- covers: resolved once from Open Library, then cached --------- */
+var coverMem = {};
+function cacheKey(b){ return 'cv:' + (b.title + '|' + (b.author||'')).toLowerCase(); }
+
+function coverFallback(b){
+  var seed = 0, s = b.title + (b.author||'');
+  for (var i=0;i<s.length;i++) seed = (seed*31 + s.charCodeAt(i)) >>> 0;
+  var hue = seed % 360;
+  var bg = 'linear-gradient(150deg,hsl('+hue+',24%,26%),hsl('+((hue+34)%360)+',28%,15%))';
+  var el = document.createElement('div');
+  el.className = 'cover-fb';
+  el.style.background = bg;
+  el.innerHTML = '<div class="t"></div><div class="bar"></div><div class="a"></div>';
+  el.querySelector('.t').textContent = b.title;
+  el.querySelector('.a').textContent = b.author || '';
+  return el;
+}
+
+function paintCover(slot, b){
+  slot.textContent = '';
+  slot.appendChild(coverFallback(b));
+
+  if (b.cover){ swap(slot, b.cover, b); return; }
+
+  var key = cacheKey(b);
+  if (key in coverMem){ if (coverMem[key]) swap(slot, coverMem[key], b); return; }
+
+  var cached = null;
+  try{ cached = localStorage.getItem(key); }catch(e){}
+  if (cached !== null){
+    coverMem[key] = cached;
+    if (cached) swap(slot, cached, b);
+    return;
+  }
+
+  var author = (b.author||'').split(/[&,]/)[0].trim();
+  var q = encodeURIComponent((b.title + ' ' + author).trim());
+  fetch('https://openlibrary.org/search.json?q=' + q + '&fields=cover_i&limit=1')
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      var id = d && d.docs && d.docs[0] && d.docs[0].cover_i;
+      var url = id ? 'https://covers.openlibrary.org/b/id/' + id + '-L.jpg' : '';
+      coverMem[key] = url;
+      try{ localStorage.setItem(key, url); }catch(e){}
+      if (url) swap(slot, url, b);
+    })
+    .catch(function(){ coverMem[key] = ''; });
+}
+
+function swap(slot, url, b){
+  var img = new Image();
+  img.alt = 'Cover of ' + b.title;
+  img.className = 'cover-img';
+  img.loading = 'lazy';
+  img.onload = function(){ if (img.naturalWidth > 2){ slot.textContent=''; slot.appendChild(img); } };
+  img.src = url;
+}
+
+/* ---------- little builders --------------------------------------------- */
+function el(tag, cls, txt){
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (txt != null) n.textContent = txt;
+  return n;
+}
+function stars(n, interactive, onPick){
+  var w = el('div','stars');
+  for (var i=1;i<=5;i++){
+    var s = el('i', i<=n ? 'on' : '', '★');
+    if (interactive){
+      w.classList.add('ratepick');
+      (function(v){ s.onclick = function(e){ e.stopPropagation(); onPick(v); }; })(i);
+    }
+    w.appendChild(s);
+  }
+  return w;
+}
+
+/* ---------- shelf -------------------------------------------------------- */
+/* ---------- tally + filters --------------------------------------------- */
+function counts(){
+  return {
+    all: books.length,
+    reading: books.filter(function(b){return b.status==='reading';}).length,
+    read: books.filter(function(b){return b.status==='read';}).length,
+    want: books.filter(function(b){return b.status==='want';}).length
+  };
+}
+function renderTally(){
+  var c = counts(), host = document.getElementById('tally');
+  host.textContent = '';
+  [['read','Finished'],['reading','Reading'],['want','On deck']].forEach(function(p){
+    var d = el('div');
+    d.appendChild(el('b', null, String(c[p[0]])));
+    d.appendChild(el('span', null, p[1]));
+    host.appendChild(d);
+  });
+}
+function renderFilters(){
+  var c = counts(), host = document.getElementById('filters');
+  host.textContent = '';
+  [['all','Everything'],['read','Finished'],['reading','Reading now'],['want','Want to read']].forEach(function(p){
+    if (p[0] !== 'all' && !c[p[0]]) return;
+    var b = el('button','chip');
+    b.type='button';
+    b.setAttribute('aria-pressed', filter === p[0]);
+    b.appendChild(document.createTextNode(p[1]));
+    b.appendChild(el('span','n', String(c[p[0]])));
+    b.onclick = function(){ filter = p[0]; renderFilters(); renderShelf(); };
+    host.appendChild(b);
+  });
+}
+
+function columnsFor(){
+  var w = window.innerWidth;
+  return w >= 860 ? 4 : (w >= 560 ? 3 : 2);
+}
+
+function bookMeta(b){
+  var m = el('div','meta');
+  m.appendChild(el('h3', null, b.title));
+  if (b.author) m.appendChild(el('div','by', b.author));
+  if (b.rating) m.appendChild(stars(b.rating, false));
+  if (b.takeaway) m.appendChild(el('div','take', '\u201C' + b.takeaway + '\u201D'));
+  if (b.genre){
+    var tags = el('div','tags');
+    b.genre.split(',').forEach(function(g){
+      g = g.trim();
+      if (g) tags.appendChild(el('span','tag', g));
+    });
+    m.appendChild(tags);
+  }
+  m.onclick = function(){ openBook(b); };
+  return m;
+}
+
+function renderShelf(){
+  var host = document.getElementById('shelf');
+  host.textContent = '';
+
+  var list = filter === 'all' ? books : books.filter(function(b){ return b.status === filter; });
+  if (!list.length){
+    host.appendChild(el('div','empty-state','Nothing here yet. Try another filter.'));
+    return;
+  }
+
+  var cols = columnsFor();
+  host.style.setProperty('--cols', cols);
+
+  for (var i = 0; i < list.length; i += cols){
+    var chunk = list.slice(i, i + cols);
+    var row = el('div','shelf-row');
+
+    // the books, standing
+    var stand = el('div','row-books');
+    chunk.forEach(function(b){
+      var btn = el('button','entry');
+      btn.type = 'button';
+      btn.setAttribute('aria-label', b.title + (b.author ? ', ' + b.author : ''));
+
+      var shot = el('div','shot');
+      var dot = el('span','dot');
+      dot.style.background = STATUS[b.status].hex;
+      dot.title = STATUS[b.status].label;
+      shot.appendChild(dot);
+
+      var slot = el('div');
+      slot.style.cssText = 'position:absolute;inset:0';
+      shot.appendChild(slot);
+      paintCover(slot, b);
+
+      btn.appendChild(shot);
+      btn.onclick = function(){ openBook(b); };
+      stand.appendChild(btn);
+    });
+    row.appendChild(stand);
+
+    // the plank they stand on
+    row.appendChild(el('div','ledge'));
+
+    // captions, aligned to the same columns
+    var meta = el('div','row-meta');
+    chunk.forEach(function(b){ meta.appendChild(bookMeta(b)); });
+    row.appendChild(meta);
+
+    host.appendChild(row);
+  }
+}
+
+// Column count is computed, not just CSS, so rows have to be rebuilt when
+// the count actually changes.
+var lastCols = columnsFor();
+var resizeTimer;
+window.addEventListener('resize', function(){
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(function(){
+    var now = columnsFor();
+    if (now !== lastCols){ lastCols = now; renderShelf(); }
+  }, 160);
+});
+
+/* ---------- topics + recommendations ------------------------------------ */
+function renderTopics(){
+  var host = document.getElementById('topics');
+  host.textContent = '';
+  var all = {};
+  topics.forEach(function(t){ all[t]=1; });
+  RECS.forEach(function(r){ all[r.genre]=1; });
+  Object.keys(all).forEach(function(t){
+    var b = el('button','chip');
+    b.type='button';
+    b.textContent = t;
+    b.setAttribute('aria-pressed', topicFilter === t);
+    b.onclick = function(){ topicFilter = (topicFilter === t ? null : t); renderTopics(); renderRecs(); };
+    host.appendChild(b);
+  });
+}
+function renderRecs(){
+  var host = document.getElementById('recs');
+  host.textContent = '';
+  var list = topicFilter ? RECS.filter(function(r){ return r.genre === topicFilter; }) : RECS;
+  list.forEach(function(r){
+    var row = el('div','rec');
+    var mini = el('div','mini');
+    paintCover(mini, r);
+    row.appendChild(mini);
+    var txt = el('div','rbody');
+    txt.appendChild(el('div','rt', r.title));
+    txt.appendChild(el('div','ra', r.author));
+    txt.appendChild(el('div','rw', r.why));
+    txt.appendChild(el('span','rg', r.genre));
+    if (EDIT){
+      var add = el('button','btn ghost','Add to shelf');
+      add.style.cssText = 'display:block;margin-top:10px;font-size:11px;padding:6px 12px';
+      add.onclick = function(){
+        books.push({id:'b'+Math.random().toString(36).slice(2,9), title:r.title, author:r.author,
+                    genre:r.genre, status:'want', rating:0, takeaway:'', learning:''});
+        save(); renderAll();
+      };
+      txt.appendChild(add);
+    }
+    row.appendChild(txt);
+    host.appendChild(row);
+  });
+}
+
+/* ---------- the flip card ------------------------------------------------ */
+var openVeil = null;
+function openBook(b){
+  closeBook();
+  var veil = el('div','veil');
+  var stage = el('div','stage');
+  var flip = el('div','flip');
+
+  var front = el('div','face');
+  front.style.background = 'var(--night-3)';
+  var frontSlot = el('div');
+  frontSlot.style.cssText = 'position:absolute;inset:0';
+  front.appendChild(frontSlot);
+  paintCover(frontSlot, b);
+  var badge = el('span','badge', STATUS[b.status].label);
+  badge.style.color = STATUS[b.status].hex;
+  front.appendChild(badge);
+
+  var back = el('div','face back');
+  back.appendChild(el('div','bt', b.title));
+  if (b.author) back.appendChild(el('div','ba', b.author));
+
+  if (EDIT || (b.status === 'read' && b.rating)){
+    back.appendChild(el('div','lab','Rating'));
+    var rate = stars(b.rating, EDIT, function(v){
+      b.rating = (b.rating === v ? 0 : v);
+      var pips = rate.querySelectorAll('i');
+      for (var k=0;k<pips.length;k++) pips[k].className = (k < b.rating ? 'on' : '');
+      save(); renderShelf();
+    });
+    rate.style.fontSize = '19px';
+    back.appendChild(rate);
+  }
+
+  if (EDIT){
+    back.appendChild(el('div','lab','Status'));
+    var sel = document.createElement('select');
+    sel.className = 'ti';
+    sel.style.cssText = 'font-family:var(--sans);font-size:14px;padding:9px 10px';
+    ['want','reading','read'].forEach(function(k){
+      var o = document.createElement('option');
+      o.value = k; o.textContent = STATUS[k].label;
+      if (b.status === k) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.onclick = function(e){ e.stopPropagation(); };
+    sel.onchange = function(){
+      b.status = sel.value;
+      save(); renderTally(); renderFilters(); renderShelf();
+      badge.textContent = STATUS[b.status].label;
+      badge.style.color = STATUS[b.status].hex;
+    };
+    back.appendChild(sel);
+  }
+
+  back.appendChild(el('div','lab','The one line'));
+  if (EDIT){
+    var ti = el('input','ti');
+    ti.value = b.takeaway || '';
+    ti.placeholder = 'The headline you kept';
+    ti.oninput = function(){ b.takeaway = ti.value; save(); };
+    ti.onclick = function(e){ e.stopPropagation(); };
+    back.appendChild(ti);
+  } else {
+    back.appendChild(b.takeaway
+      ? el('div','big', '“' + b.takeaway + '”')
+      : el('div','empty','Still reading. No line yet.'));
+  }
+
+  back.appendChild(el('div','lab s','What stayed with me'));
+  if (EDIT){
+    var ta = document.createElement('textarea');
+    ta.rows = 7;
+    ta.value = b.learning || '';
+    ta.placeholder = 'What stayed with you from the book';
+    ta.oninput = function(){ b.learning = ta.value; save(); };
+    ta.onclick = function(e){ e.stopPropagation(); };
+    back.appendChild(ta);
+
+    var del = el('button','btn ghost','Remove from shelf');
+    del.style.cssText = 'margin-top:14px;font-size:11px;padding:6px 12px';
+    del.onclick = function(e){
+      e.stopPropagation();
+      books = books.filter(function(x){ return x.id !== b.id; });
+      save(); closeBook(); renderAll();
+    };
+    back.appendChild(del);
+  } else {
+    back.appendChild(b.learning
+      ? el('div','body', b.learning)
+      : el('div','empty','Nothing written down yet.'));
+  }
+
+  back.appendChild(el('div','turn','Tap to turn back'));
+
+  flip.appendChild(front);
+  flip.appendChild(back);
+  if (EDIT) flip.classList.add('turned');
+  flip.onclick = function(e){
+    if (e.target.closest('input,textarea,select,button,.stars')) return;
+    flip.classList.toggle('turned');
+  };
+
+  var shut = el('button','shut','×');
+  shut.type='button';
+  shut.setAttribute('aria-label','Close');
+  shut.onclick = closeBook;
+
+  stage.appendChild(flip);
+  veil.appendChild(stage);
+  veil.appendChild(shut);
+  veil.onclick = function(e){ if (e.target === veil) closeBook(); };
+
+  document.body.appendChild(veil);
+  document.body.style.overflow = 'hidden';
+  requestAnimationFrame(function(){ veil.classList.add('on'); });
+  openVeil = veil;
+  shut.focus();
+}
+function closeBook(){
+  if (openVeil){ openVeil.remove(); openVeil = null; }
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeBook(); });
+
+/* ---------- owner tools -------------------------------------------------- */
+function save(){ store.set('shelf-v2', JSON.stringify(books)); }
+
+document.getElementById('exportBtn').onclick = function(){
+  var out = 'var SHELF = ' + JSON.stringify(books, null, 2) + ';';
+  var btn = this;
+  function done(ok){
+    btn.textContent = ok ? 'Copied — paste into the file' : 'Copy failed, see console';
+    setTimeout(function(){ btn.textContent = 'Copy shelf data'; }, 2600);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(out).then(function(){ done(true); }, function(){ console.log(out); done(false); });
+  } else { console.log(out); done(false); }
+};
+
+/* ---------- boot --------------------------------------------------------- */
+function renderAll(){
+  renderTally(); renderFilters(); renderShelf(); renderTopics(); renderRecs();
+}
+
+document.getElementById('editToggle').onclick = function(){ setEdit(!EDIT); };
+
+if (SUGGEST_URL){
+  var sg = document.getElementById('suggestLink');
+  sg.href = SUGGEST_URL;
+  sg.classList.add('on');
+}
+
+// Paint first. Storage and the spreadsheet are enhancements, never gates —
+// if either hangs or fails, visitors still get the shelf baked into this file.
+renderAll();
+
+if (DATA_URL){
+  // The spreadsheet is the single source of truth, so in-page editing is off.
+  EDIT = false;
+  document.body.classList.remove('editing');
+  document.getElementById('editToggle').style.display = 'none';
+
+  var note = document.getElementById('sheetNote');
+  loadSheet().then(function(list){
+    if (!list.length) throw new Error('no rows');
+    books = list;
+    renderAll();
+    note.textContent = '';
+  }).catch(function(err){
+    console.warn('Could not read the spreadsheet:', err);
+    note.textContent = "Couldn't reach the spreadsheet — showing the last published copy.";
+  });
+} else {
+  document.body.classList.toggle('editing', EDIT);
+  document.getElementById('editToggle').textContent = EDIT ? 'Done editing' : 'Edit shelf';
+  if (EDIT){
+    store.get('shelf-v2').then(function(raw){
+      if (!raw) return;
+      try{
+        var p = JSON.parse(raw);
+        if (Array.isArray(p) && p.length){ books = p; renderAll(); }
+      }catch(e){}
+    });
+  }
+}
+
+})();
+</script>
+</body>
+</html>
