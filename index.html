@@ -6,6 +6,10 @@
 <title>The Shelf — what I'm reading</title>
 <meta name="description" content="A reading log: every book, and the one thing I took from it.">
 <meta name="theme-color" content="#101119">
+<link rel="icon" href="data:image/svg+xml,<svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'><rect%20width='32'%20height='32'%20rx='6'%20fill='%23101119'/><rect%20x='7'%20y='7'%20width='5'%20height='16'%20rx='1'%20fill='%23F2EADB'/><rect%20x='13.5'%20y='9'%20width='5'%20height='14'%20rx='1'%20fill='%23D4A843'/><rect%20x='20'%20y='6'%20width='5'%20height='17'%20rx='1'%20fill='%23C4653C'/><rect%20x='5'%20y='23'%20width='22'%20height='2.5'%20rx='1'%20fill='%236B5324'/></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'><rect%20width='32'%20height='32'%20rx='6'%20fill='%23101119'/><rect%20x='7'%20y='7'%20width='5'%20height='16'%20rx='1'%20fill='%23F2EADB'/><rect%20x='13.5'%20y='9'%20width='5'%20height='14'%20rx='1'%20fill='%23D4A843'/><rect%20x='20'%20y='6'%20width='5'%20height='17'%20rx='1'%20fill='%23C4653C'/><rect%20x='5'%20y='23'%20width='22'%20height='2.5'%20rx='1'%20fill='%236B5324'/></svg>">
+<!-- Favicon embedded as a data URI so the site stays a single file. -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23101119%22%2F%3E%3Crect%20x%3D%226.5%22%20y%3D%228%22%20width%3D%224.5%22%20height%3D%2215%22%20rx%3D%221%22%20fill%3D%22%23F2EADB%22%2F%3E%3Crect%20x%3D%2213.2%22%20y%3D%225.5%22%20width%3D%224.5%22%20height%3D%2217.5%22%20rx%3D%221%22%20fill%3D%22%23D4A843%22%2F%3E%3Crect%20x%3D%2219.9%22%20y%3D%229.5%22%20width%3D%224.5%22%20height%3D%2213.5%22%20rx%3D%221%22%20fill%3D%22%23C4653C%22%2F%3E%3Crect%20x%3D%224.5%22%20y%3D%2223%22%20width%3D%2223%22%20height%3D%222.6%22%20rx%3D%221%22%20fill%3D%22%237A5C2E%22%2F%3E%3C%2Fsvg%3E">
 
 <!-- Link previews. -->
 <meta property="og:type" content="website">
@@ -885,11 +889,11 @@ function openBook(b){
       : el('div','empty','Nothing written down yet.'));
   }
 
-  back.appendChild(el('div','turn','Tap to turn back'));
+  back.appendChild(el('div','turn','Tap to see the cover'));
 
   flip.appendChild(front);
   flip.appendChild(back);
-  if (EDIT) flip.classList.add('turned');
+  flip.classList.add('turned');
   flip.onclick = function(e){
     if (e.target.closest('input,textarea,select,button,.stars')) return;
     flip.classList.toggle('turned');
