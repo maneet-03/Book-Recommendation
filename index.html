@@ -401,15 +401,15 @@ var STATUS = {
   want:   {label:'Want to read',hex:'#D4A843'}
 };
 
-var EDIT = /(?:^|[?&#])edit\b/.test(location.search + location.hash);
-try{ if (localStorage.getItem('shelfEdit') === '1') EDIT = true; }catch(e){}
+var OWNER = /(?:^|[?&#])edit\b/.test(location.search + location.hash);
+var EDIT = OWNER;
 
 function setEdit(on){
   EDIT = on;
   document.body.classList.toggle('editing', on);
-  try{ localStorage.setItem('shelfEdit', on ? '1' : '0'); }catch(e){}
   renderAll();
-  document.getElementById('editToggle').textContent = on ? 'Done editing' : 'Edit shelf';
+  if (typeof ownerBtns !== 'undefined' && ownerBtns[0])
+    ownerBtns[0].textContent = on ? 'Done editing' : 'Edit shelf';
 }
 
 
@@ -941,7 +941,12 @@ function renderAll(){
   renderTally(); renderFilters(); renderShelf(); renderTopics(); renderRecs();
 }
 
-document.getElementById('editToggle').onclick = function(){ setEdit(!EDIT); };
+var ownerBtns = [document.getElementById('editToggle'), document.getElementById('exportBtn')];
+if (!OWNER){
+  ownerBtns.forEach(function(b){ if (b) b.remove(); });
+} else {
+  ownerBtns[0].onclick = function(){ setEdit(!EDIT); };
+}
 
 if (SUGGEST_URL){
   var sg = document.getElementById('suggestLink');
@@ -957,7 +962,7 @@ if (DATA_URL){
   // The spreadsheet is the single source of truth, so in-page editing is off.
   EDIT = false;
   document.body.classList.remove('editing');
-  document.getElementById('editToggle').style.display = 'none';
+  if (ownerBtns[0]) ownerBtns[0].style.display = 'none';
 
   var note = document.getElementById('sheetNote');
   loadSheet().then(function(list){
@@ -971,7 +976,7 @@ if (DATA_URL){
   });
 } else {
   document.body.classList.toggle('editing', EDIT);
-  document.getElementById('editToggle').textContent = EDIT ? 'Done editing' : 'Edit shelf';
+  if (ownerBtns[0]) ownerBtns[0].textContent = EDIT ? 'Done editing' : 'Edit shelf';
   if (EDIT){
     store.get('shelf-v2').then(function(raw){
       if (!raw) return;
